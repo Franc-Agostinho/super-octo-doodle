@@ -23,9 +23,9 @@
 
 # Constraints:
 
-# 2 <= nums.length <= 104
+# 2 <= nums.length <= 10**4
 # -109 <= nums[i] <= 109
-# -109 <= target <= 109
+# -10^9 <= target <= 10^9
 # Only one valid answer exists.
 
 # Solution trainthought:
@@ -39,11 +39,13 @@ def _length_constraint(nums: list[int]) -> bool:
 
 def _entries_constraint(nums: list[int]) -> bool:
     nums_desc: list[int] = sorted(nums, reverse=True)
-    return True if nums_desc[0] <= 109 else False
+    return True if nums_desc[0] <= 10**9 else False
 
 
 def _contraints_met(nums: list[int], target: int) -> bool:
-    return _length_constraint(nums) and _entries_constraint(nums) and abs(target) <= 109
+    return (
+        _length_constraint(nums) and _entries_constraint(nums) and abs(target) <= 10**9
+    )
 
 
 # TODO: Amongst the ones who satisfy the constraints, which admit EXACTLY one solution? -> more fun to solve (HARD!)
@@ -54,33 +56,39 @@ def _contraints_met(nums: list[int], target: int) -> bool:
 
 
 # NOTE: THIS CANNOT BE USED! I NEED THE INDICES OF THE ORIGINAL SEQUENCE
-def _nums_asc_no_rep(nums: list[int]) -> list[int]:
-    return sorted(list(set(nums)), reverse=False)
+# def _nums_asc_no_rep(nums: list[int]) -> list[int]:
+#     return sorted(list(set(nums)), reverse=False)
 
 
-# BRUTE FORCE LOGIC:
+# BRUTE FORCE LOGIC: since this loops over the sequence twice it is o(n^2)
 def twoSum(nums: list[int], target: int) -> list[int]:
     if not _contraints_met(nums=nums, target=target):
         raise ValueError("The used arguments are not a valid input.")
-    result: list[int] = []
-    try:
-        nums_no_rep: list[int] = _nums_asc_no_rep(nums)
-        n: int = len(nums_no_rep)
-        for idx in range(n):
-            value_match: int = target - nums_no_rep[idx]
-            if value_match in nums_no_rep:
-                result.append(idx)
-                result.append(nums_no_rep.index(value_match))
-                return result
-    except ValueError as exc:
-        raise ValueError(
-            f"No two indices of {nums} can be chosen to add up to {target}."
-        ) from exc
-    return []
+    n: int = len(nums)
+    for idx in range(n):  # this is missing a loop to avoid repeating indices
+        for idx2 in range(idx + 1, n):
+            if nums[idx] + nums[idx2] == target:
+                return [idx, idx2]
+    raise ValueError(f"No two indices of {nums} can be chosen to add up to {target}.")
 
 
-if __name__ == "__main__":
-    array: list[int] = [1, 1, 2, 30]
-    target: int = 1
+# Optimized Logic: The idea is to store in a dict when the match was found This is O(n)!
+def twoSum_approach2(nums: list[int], target: int) -> list[int]:
+    if not _contraints_met(nums=nums, target=target):
+        raise ValueError("The used arguments are not a valid input.")
+    seen_matches: dict[int, int] = {}
 
-    print(array)
+    for idx, value in enumerate(nums):
+        value_to_see: int = target - value
+        if value_to_see in seen_matches:
+            return [seen_matches[value_to_see], idx]
+        seen_matches[value] = idx
+    raise ValueError(f"No two indices of {nums} can be chosen to add up to {target}.")
+
+
+array: list[int] = [2222222, 2222222]  # A pair with not a unique solution
+
+target: int = 4444444
+
+print(twoSum_approach2(nums=array, target=target))
+print(twoSum(nums=array, target=target))
