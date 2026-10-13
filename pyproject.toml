@@ -6,13 +6,14 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "beautifulsoup4>=4.14.3",
+    "fastapi[standard-no-fastapi-cloud-cli]>=0.139.2",
     "requests>=2.32.5",
+    "ty>=0.0.61",
 ]
 
 [dependency-groups]
 dev = [
     "black>=26.3.1",
-    "mypy>=1.19.1",
     "ruff>=0.15.6",
     "types-requests>=2.32.4.20260107",
 ]
@@ -73,12 +74,4 @@ docstring-code-format = false
 # enabled.
 docstring-code-line-length = "dynamic"
 
-[tool.mypy]
-python_version = "3.12"
-disallow_untyped_defs = true
-show_error_codes = true
-no_implicit_optional = true
-warn_return_any = true
-warn_unused_ignores = true
-exclude = ["scripts", "docs", "test"]
 

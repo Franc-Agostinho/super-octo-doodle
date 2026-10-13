@@ -40,3 +40,58 @@
 # 1 <= s.length <= 15
 # s contains only the characters ('I', 'V', 'X', 'L', 'C', 'D', 'M').
 # It is guaranteed that s is a valid roman numeral in the range [1, 3999].
+
+
+class Solution:
+    @staticmethod
+    def _constraint(string: str) -> bool:
+        valid_characters: set[str] = {"I", "V", "X", "L", "C", "D", "M"}
+        return 1 <= len(string) <= 15 and set(string).issubset(valid_characters)
+
+    def roman_conversion(self, string: str) -> int:
+
+        character_list: list[str] = list(string)
+
+        char_to_value: dict[str, int] = {
+            "M": 1000,
+            "CM": 900,
+            "D": 500,
+            "CD": 400,
+            "C": 100,
+            "XC": 90,
+            "L": 50,
+            "XL": 40,
+            "X": 10,
+            "IX": 9,
+            "V": 5,
+            "IV": 4,
+            "I": 1,
+        }
+
+        summation: int = 0
+        i: int = 0
+        while i < len(character_list):
+            if (
+                i + 1 < len(string)
+                and "".join([character_list[i], character_list[i + 1]]) in char_to_value
+            ):
+                summation += char_to_value[
+                    "".join([character_list[i], character_list[i + 1]])
+                ]
+                i += 2
+            else:
+                summation += char_to_value[character_list[i]]
+                i += 1
+
+        return summation
+
+
+if __name__ == "__main__":
+    solution: Solution = Solution()
+
+    test_strings = ["III", "MCMXCIV", "LVIII"]
+
+    for string in test_strings:
+        print(
+            f"The roman numeral {string} has the value {solution.roman_conversion(string)}"
+        )
